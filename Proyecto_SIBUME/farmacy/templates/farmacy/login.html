@@ -1,0 +1,213 @@
+{% comment %} Declaración del tipo de documento — le dice al navegador que esto es HTML5 {% endcomment %}
+<!DOCTYPE html>
+
+{% comment %} Etiqueta raíz del documento HTML; lang="es" indica que el contenido está en español {% endcomment %}
+<html lang="es">
+<head>
+  {% comment %} Define la codificación de caracteres UTF-8 para soportar tildes y ñ {% endcomment %}
+  <meta charset="UTF-8">
+
+  {% comment %} Hace que la página sea responsiva en dispositivos móviles:
+     width=device-width: el ancho se adapta al ancho de la pantalla del dispositivo
+     initial-scale=1.0: sin zoom inicial {% endcomment %}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  {% comment %} Título que aparece en la pestaña del navegador {% endcomment %}
+  <title>Login - Farmacia</title>
+
+  <style>
+    /* Reseteo de estilos: elimina márgenes, rellenos y usa box-sizing consistente
+       en todos los elementos de la página */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Estilos del cuerpo de la página:
+       font-family: fuente principal con fallback genérico sans-serif
+       background: color gris azulado claro de fondo
+       color: color oscuro para el texto
+       min-height: ocupa al menos toda la altura de la ventana
+       display/flex-direction: organiza header y contenido en columna vertical */
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      color: #2d3748;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra superior azul con el nombre de la aplicación */
+    header {
+      background: #2b6cb0;
+      color: white;
+      padding: 1.5rem 2rem;
+    }
+
+    /* Tamaño del título principal en el header */
+    header h1 { font-size: 1.6rem; }
+
+    /* Subtítulo debajo del título: más pequeño y semi-transparente */
+    header p { font-size: 0.9rem; opacity: 0.8; margin-top: 0.2rem; }
+
+    /* Contenedor que centra la tarjeta del formulario tanto horizontal como verticalmente
+       flex:1 hace que ocupe todo el espacio restante después del header */
+    .container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    /* Tarjeta blanca que contiene el formulario de login
+       max-width limita su ancho en pantallas grandes */
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    /* Título "Inicio de sesión" dentro de la tarjeta */
+    .card h2 {
+      font-size: 1.4rem;
+      color: #2b6cb0;
+      margin-bottom: 0.4rem;
+    }
+
+    /* Texto descriptivo debajo del título */
+    .card .subtitle {
+      font-size: 0.85rem;
+      color: #718096;
+      margin-bottom: 1.8rem;
+    }
+
+    /* Contenedor de cada campo del formulario (label + input) */
+    .field {
+      margin-bottom: 1.2rem;
+    }
+
+    /* Etiqueta del campo: negrita, pequeña, color gris oscuro */
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 0.4rem;
+    }
+
+    /* Estilos del input de texto y contraseña:
+       width:100% ocupa todo el ancho del contenedor
+       border con color gris claro, que cambia a azul al hacer clic */
+    .field input {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      font-size: 0.95rem;
+      border: 2px solid #cbd5e0;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    /* Cambia el borde a azul cuando el input está enfocado (seleccionado) */
+    .field input:focus { border-color: #2b6cb0; }
+
+    /* Caja de error que aparece cuando las credenciales son incorrectas
+       Fondo rosado con borde rojo y texto rojo oscuro */
+    .errors {
+      background: #fff5f5;
+      border: 1px solid #fed7d7;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.2rem;
+      font-size: 0.85rem;
+      color: #c53030;
+    }
+
+    /* Botón de envío del formulario: azul, ancho completo, con efecto hover */
+    button[type="submit"] {
+      width: 100%;
+      padding: 0.8rem;
+      background: #2b6cb0;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 0.5rem;
+    }
+
+    /* Azul más oscuro al pasar el cursor sobre el botón */
+    button[type="submit"]:hover { background: #2c5282; }
+  </style>
+</head>
+<body>
+
+{% comment %} Barra superior con el nombre de la aplicación y descripción {% endcomment %}
+<header>
+  <h1>Farmacia</h1>
+  <p>Sistema de gestión de medicamentos</p>
+</header>
+
+{% comment %} Contenedor centrado que envuelve la tarjeta del formulario {% endcomment %}
+<div class="container">
+  <div class="card">
+    <h2>Inicio de sesión</h2>
+
+    {% comment %} Bloque de errores generales del formulario (credenciales incorrectas)
+       non_field_errors son errores que no pertenecen a un campo específico,
+       como "usuario o contraseña incorrectos" {% endcomment %}
+    {% if form.non_field_errors %}
+    <div class="errors">
+      {% comment %} Itera e imprime cada mensaje de error general {% endcomment %}
+      {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+    </div>
+    {% endif %}
+
+    {% comment %} Formulario de login enviado por POST al mismo URL (/login/)
+       method="post" envía los datos de forma segura en el cuerpo de la petición {% endcomment %}
+    <form method="post">
+
+      {% comment %} Token CSRF: campo oculto que protege contra ataques de falsificación de peticiones
+         Django rechaza cualquier POST que no incluya este token válido {% endcomment %}
+      {% csrf_token %}
+
+      {% comment %} Campo de nombre de usuario {% endcomment %}
+      <div class="field">
+        {% comment %} La etiqueta usa id_for_label para vincularse correctamente al input
+           haciendo clic en el label enfoca el input correspondiente {% endcomment %}
+        <label for="{{ form.username.id_for_label }}">Usuario</label>
+
+        {% comment %} Django renderiza automáticamente el input de texto con sus atributos HTML {% endcomment %}
+        {{ form.username }}
+
+        {% comment %} Muestra el error del campo username si el usuario no existe {% endcomment %}
+        {% if form.username.errors %}
+        <div style="color:#c53030;font-size:0.8rem;margin-top:0.3rem;">{{ form.username.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      {% comment %} Campo de contraseña {% endcomment %}
+      <div class="field">
+        <label for="{{ form.password.id_for_label }}">Contraseña</label>
+
+        {% comment %} Django renderiza automáticamente el input de tipo password (texto oculto) {% endcomment %}
+        {{ form.password }}
+
+        {% comment %} Muestra el error del campo password si la contraseña es incorrecta {% endcomment %}
+        {% if form.password.errors %}
+        <div style="color:#c53030;font-size:0.8rem;margin-top:0.3rem;">{{ form.password.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      {% comment %} Botón que envía el formulario al servidor con method POST {% endcomment %}
+      <button type="submit">Entrar</button>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>

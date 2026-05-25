@@ -1,0 +1,258 @@
+{% comment %} Declaración HTML5 obligatoria al inicio de todo documento web {% endcomment %}
+<!DOCTYPE html>
+
+{% comment %} Etiqueta raíz; lang="es" indica idioma español para lectores de pantalla y buscadores {% endcomment %}
+<html lang="es">
+<head>
+  {% comment %} Codificación UTF-8: permite mostrar tildes, ñ y caracteres especiales correctamente {% endcomment %}
+  <meta charset="UTF-8">
+
+  {% comment %} Hace la página responsiva en celulares y tablets {% endcomment %}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  {% comment %} Título visible en la pestaña del navegador {% endcomment %}
+  <title>Carrito — Farmacy</title>
+
+  <style>
+    /* Elimina márgenes y rellenos por defecto en todos los elementos
+       box-sizing: border-box hace que el padding no aumente el tamaño total del elemento */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Fuente, fondo gris claro y altura mínima de toda la ventana */
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+    }
+
+    /* Barra superior azul:
+       display:flex alinea el título y la navegación en la misma fila
+       justify-content:space-between los separa a los extremos */
+    header {
+      background: #2b6cb0;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    /* Tamaño del título dentro del header */
+    header h1 { font-size: 1.4rem; }
+
+    /* Contenedor de los enlaces de navegación en el header (Catálogo y Cerrar sesión) */
+    .nav-links { display: flex; gap: 1rem; }
+
+    /* Estilos de los enlaces del header: blancos, sin subrayado por defecto */
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+
+    /* Al pasar el cursor: opacidad completa y subrayado */
+    .nav-links a:hover { opacity: 1; text-decoration: underline; }
+
+    /* Área de contenido principal centrada con ancho máximo de 900px */
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    /* Título "Tu carrito" en azul */
+    h2 {
+      font-size: 1.4rem;
+      margin-bottom: 1.5rem;
+      color: #2b6cb0;
+    }
+
+    /* Bloque que se muestra cuando el carrito no tiene ítems */
+    .empty {
+      background: white;
+      border-radius: 8px;
+      padding: 2rem;
+      text-align: center;
+      color: #718096;
+      font-size: 1rem;
+    }
+
+    /* Tabla que lista los medicamentos del carrito:
+       border-collapse:collapse elimina el espacio doble entre celdas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,.1);
+    }
+
+    /* Celdas de encabezado: fondo azul muy claro, texto azul en mayúsculas pequeñas */
+    th {
+      background: #ebf4ff;
+      color: #2b6cb0;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Celdas de datos: separadas del encabezado con una línea gris clara */
+    td {
+      padding: 0.8rem 1rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.95rem;
+      vertical-align: middle;
+    }
+
+    /* Celda de ubicación: gris más suave para diferenciarla visualmente */
+    td.ubicacion {
+      color: #4a5568;
+      font-size: 0.88rem;
+    }
+
+    /* Resalta la fila completa al pasar el cursor por encima */
+    tr:hover td { background: #f7fafc; }
+
+    /* Botón rojo pequeño para eliminar un ítem del carrito */
+    .btn-eliminar {
+      background: #e53e3e;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    /* Rojo más oscuro al pasar el cursor */
+    .btn-eliminar:hover { background: #c53030; }
+
+    /* Fila de botones debajo de la tabla (Vaciar carrito + Volver al catálogo) */
+    .acciones {
+      margin-top: 1.25rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    /* Botón gris para vaciar todo el carrito */
+    .btn-limpiar {
+      background: #718096;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    /* Gris más oscuro al pasar el cursor */
+    .btn-limpiar:hover { background: #4a5568; }
+
+    /* Enlace de texto azul para volver al catálogo */
+    .btn-volver {
+      color: #2b6cb0;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    /* Subrayado al pasar el cursor */
+    .btn-volver:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+{% comment %} Barra de navegación superior con título y enlaces {% endcomment %}
+<header>
+  <h1>Farmacy — Carrito de compras</h1>
+  <nav class="nav-links">
+    {% comment %} {% url 'index' %} genera la URL de la vista con name='index' definida en urls.py {% endcomment %}
+    <a href="{% url 'index' %}">Catalogo</a>
+
+    {% comment %} {% url 'logout' %} genera la URL /logout/ para cerrar la sesión {% endcomment %}
+    <a href="{% url 'logout' %}">Cerrar sesion</a>
+  </nav>
+</header>
+
+<main>
+  <h2>Tu carrito</h2>
+
+  {% comment %} Verifica si el usuario tiene al menos un ítem en el carrito {% endcomment %}
+  {% if items %}
+
+    {% comment %} Tabla que muestra todos los ítems del carrito {% endcomment %}
+    <table>
+      <thead>
+        <tr>
+          {% comment %} Encabezados de cada columna de la tabla {% endcomment %}
+          <th>Medicamento</th>
+          <th>Concentracion</th>
+          <th>Ubicacion</th>
+          <th>Cantidad</th>
+          <th>Accion</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% comment %} Itera sobre cada CarritoItem del usuario y genera una fila por cada uno {% endcomment %}
+        {% for item in items %}
+        <tr>
+          {% comment %} Nombre del medicamento guardado en el campo med_nombre del modelo CarritoItem {% endcomment %}
+          <td>{{ item.med_nombre }}</td>
+
+          {% comment %} Concentración del medicamento guardada en med_concentracion {% endcomment %}
+          <td>{{ item.med_concentracion }}</td>
+
+          {% comment %} Sede donde se encuentra el medicamento; muestra "—" si está vacío {% endcomment %}
+          <td class="ubicacion">
+            {% if item.med_ubicacion %}{{ item.med_ubicacion }}{% else %}—{% endif %}
+          </td>
+
+          {% comment %} Cantidad de unidades que el usuario agregó al carrito {% endcomment %}
+          <td>{{ item.cantidad }}</td>
+
+          {% comment %} Columna con el botón para eliminar este ítem del carrito {% endcomment %}
+          <td>
+            {% comment %} Formulario POST para eliminar este ítem específico
+               Se usa POST porque HTML estándar no soporta el método DELETE {% endcomment %}
+            <form method="post" action="{% url 'carrito_eliminar' item.pk %}">
+              {% comment %} Token de seguridad CSRF obligatorio en todo formulario POST de Django {% endcomment %}
+              {% csrf_token %}
+
+              {% comment %} item.pk es la clave primaria del CarritoItem en la base de datos
+                 Se pasa en la URL para que la vista sepa qué ítem eliminar {% endcomment %}
+              <button type="submit" class="btn-eliminar">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% comment %} Fila de acciones debajo de la tabla {% endcomment %}
+    <div class="acciones">
+
+      {% comment %} Formulario para vaciar todo el carrito del usuario de una vez {% endcomment %}
+      <form method="post" action="{% url 'carrito_limpiar' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-limpiar">Vaciar carrito</button>
+      </form>
+
+      {% comment %} Enlace de texto para volver al catálogo sin modificar el carrito {% endcomment %}
+      <a href="{% url 'index' %}" class="btn-volver">Volver al catalogo</a>
+    </div>
+
+  {% comment %} Si el carrito no tiene ítems, muestra el mensaje de carrito vacío {% endcomment %}
+  {% else %}
+    <p class="empty">Tu carrito esta vacio. <a href="{% url 'index' %}">Ver catalogo</a></p>
+  {% endif %}
+
+</main>
+
+</body>
+</html>

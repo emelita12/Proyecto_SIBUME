@@ -1,0 +1,265 @@
+{% comment %} Declaración HTML5: le indica al navegador la versión del lenguaje que se usa {% endcomment %}
+<!DOCTYPE html>
+
+{% comment %} Etiqueta raíz del documento; lang="es" declara el idioma como español {% endcomment %}
+<html lang="es">
+<head>
+  {% comment %} Codificación UTF-8 para soportar caracteres especiales del español (tildes, ñ) {% endcomment %}
+  <meta charset="UTF-8">
+
+  {% comment %} Configuración para que la página se vea bien en dispositivos móviles:
+     width=device-width: el ancho usa el ancho real del dispositivo
+     initial-scale=1.0: no aplica zoom inicial {% endcomment %}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  {% comment %} Título que aparece en la pestaña del navegador {% endcomment %}
+  <title>Farmacia</title>
+
+  <style>
+    /* Elimina márgenes y rellenos de todos los elementos;
+       border-radius no suma al tamaño del elemento gracias a border-box */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Estilos globales del cuerpo de la página */
+    body {
+      font-family: 'Segoe UI', sans-serif; /* fuente principal */
+      background: #f0f4f8;                 /* fondo gris azulado claro */
+      color: #2d3748;                      /* color de texto gris oscuro */
+    }
+
+    /* Barra superior azul con el título de la página */
+    header {
+      background: #2b6cb0;
+      color: white;
+      padding: 1.5rem 2rem;
+    }
+
+    /* Título grande en el header */
+    header h1 { font-size: 1.6rem; }
+
+    /* Subtítulo pequeño y semi-transparente debajo del título */
+    header p { font-size: 0.9rem; opacity: 0.8; margin-top: 0.2rem; }
+
+    /* Contenedor del campo de búsqueda, centrado y con ancho máximo */
+    .search-bar {
+      max-width: 500px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    /* Campo de texto del buscador: ocupa todo el ancho disponible */
+    .search-bar input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      border: 2px solid #cbd5e0;   /* borde gris claro por defecto */
+      border-radius: 8px;
+      outline: none;               /* elimina el contorno azul por defecto del navegador */
+      transition: border-color 0.2s; /* animación suave al enfocar */
+    }
+
+    /* Cambia el borde a azul cuando el usuario hace clic en el campo */
+    .search-bar input:focus { border-color: #2b6cb0; }
+
+    /* Contador de resultados debajo del buscador (ej: "3 de 50 medicamentos") */
+    #count {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #718096;
+      margin-top: 0.5rem;
+    }
+
+    /* Cuadrícula responsiva que organiza las tarjetas de medicamentos:
+       auto-fill: crea tantas columnas como quepan
+       minmax(200px, 1fr): cada columna mide mínimo 200px y máximo 1 fracción disponible */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;           /* espacio entre tarjetas */
+      padding: 1rem 2rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;      /* centra la cuadrícula horizontalmente */
+    }
+
+    /* Tarjeta individual de cada medicamento:
+       display:flex y flex-direction:column apilan los datos en vertical */
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 1rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;          /* espacio entre los elementos internos de la tarjeta */
+    }
+
+    /* Nombre del medicamento: negrita y tamaño ligeramente mayor */
+    .card .nombre {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    /* Concentración del medicamento: más pequeña y gris */
+    .card .concentracion {
+      font-size: 0.8rem;
+      color: #718096;
+    }
+
+    /* Badge de disponibilidad (verde o rojo):
+       margin-top:auto lo empuja hasta el fondo de la tarjeta */
+    .card .cantidad {
+      margin-top: auto;
+      font-size: 0.8rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      display: inline-block;
+      font-weight: 500;
+    }
+
+    /* Badge verde cuando hay stock disponible */
+    .card .cantidad.ok { background: #c6f6d5; color: #276749; }
+
+    /* Badge rojo cuando el medicamento está agotado */
+    .card .cantidad.agotado { background: #fed7d7; color: #9b2c2c; }
+
+    /* Texto pequeño gris que muestra la sede donde se encuentra el medicamento */
+    .card .ubicacion {
+      font-size: 0.75rem;
+      color: #a0aec0;
+    }
+
+    /* Botón azul "Agregar al carrito" que ocupa todo el ancho de la tarjeta */
+    .btn-carrito {
+      margin-top: 0.5rem;
+      background: #2b6cb0;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Azul más oscuro al pasar el cursor */
+    .btn-carrito:hover { background: #2c5282; }
+
+    /* Botón deshabilitado (medicamento agotado): gris sin cursor de puntero */
+    .btn-carrito:disabled {
+      background: #cbd5e0;
+      cursor: not-allowed;
+    }
+
+    /* Mensaje centrado cuando la búsqueda no devuelve resultados
+       grid-column: 1 / -1 hace que ocupe todas las columnas de la cuadrícula */
+    .no-results {
+      text-align: center;
+      padding: 3rem;
+      color: #a0aec0;
+      font-size: 1rem;
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+
+{% comment %} Barra superior con título, subtítulo y enlaces de navegación {% endcomment %}
+<header>
+  <h1>Farmacia</h1>
+  <p>Busca medicamentos disponibles</p>
+
+  {% comment %} Contenedor de los enlaces del lado derecho del header
+     float:right los desplaza al extremo derecho
+     margin-top negativo los sube para alinearlos con el título {% endcomment %}
+  <div style="float:right;margin-top:-2.2rem;display:flex;gap:1.2rem;align-items:center;">
+
+    {% comment %} Enlace al carrito del usuario — genera la URL /carrito/ {% endcomment %}
+    <a href="{% url 'carrito_ver' %}" style="color:white;font-size:0.85rem;opacity:0.9;">Ver carrito</a>
+
+    {% comment %} Enlace para cerrar sesión — genera la URL /logout/ {% endcomment %}
+    <a href="{% url 'logout' %}" style="color:white;font-size:0.85rem;opacity:0.8;">Cerrar sesion</a>
+  </div>
+</header>
+
+{% comment %} Formulario de búsqueda enviado con GET para incluir el término en la URL como ?q=texto
+   action="" envía al mismo URL actual (la página raíz /) {% endcomment %}
+<form class="search-bar" method="get" action="">
+
+  {% comment %} Campo de texto del buscador:
+     name="q" define el nombre del parámetro que aparece en la URL
+     value="{{ query }}" mantiene el texto escrito después de buscar
+     autofocus coloca el cursor automáticamente en este campo al cargar la página {% endcomment %}
+  <input type="text" name="q" value="{{ query }}" placeholder="Buscar por nombre..." autofocus>
+
+  {% comment %} Contador de resultados debajo del campo de búsqueda {% endcomment %}
+  <div id="count">
+    {% comment %} Si hay una búsqueda activa, muestra cuántos resultados coincidieron del total {% endcomment %}
+    {% if query %}
+      {{ medicamentos|length }} de {{ total }} medicamentos
+    {% comment %} Sin búsqueda, muestra el total del catálogo completo {% endcomment %}
+    {% else %}
+      {{ total }} medicamentos
+    {% endif %}
+  </div>
+</form>
+
+{% comment %} Cuadrícula que contiene todas las tarjetas de medicamentos {% endcomment %}
+<div class="grid">
+
+  {% comment %} Itera sobre la lista de medicamentos enviada desde views.py
+     Si hay búsqueda activa, 'medicamentos' ya viene filtrada desde la vista {% endcomment %}
+  {% for m in medicamentos %}
+
+  {% comment %} Tarjeta individual de un medicamento {% endcomment %}
+  <div class="card">
+
+    {% comment %} Nombre del medicamento, accedido con m.nombre porque m es un diccionario de Python {% endcomment %}
+    <span class="nombre">{{ m.nombre }}</span>
+
+    {% comment %} Concentración del medicamento, por ejemplo "500 mg" o "1% Crema" {% endcomment %}
+    <span class="concentracion">{{ m.concentracion }}</span>
+
+    {% comment %} Sede donde se puede encontrar el medicamento
+       Siempre se muestra; si está vacío dice "Sin ubicacion" {% endcomment %}
+    <span class="ubicacion">
+      📍 {% if m.ubicacion %}{{ m.ubicacion }}{% else %}Sin ubicacion{% endif %}
+    </span>
+
+    {% comment %} Condicional: comportamiento distinto si el medicamento está agotado o disponible {% endcomment %}
+    {% if m.cantidad == 0 %}
+      {% comment %} Badge rojo indicando que no hay stock {% endcomment %}
+      <span class="cantidad agotado">Agotado</span>
+
+      {% comment %} Botón deshabilitado: el atributo disabled impide que sea clickeable {% endcomment %}
+      <button class="btn-carrito" disabled>Agregar al carrito</button>
+
+    {% else %}
+      {% comment %} Badge verde con la cantidad de unidades disponibles {% endcomment %}
+      <span class="cantidad ok">Cantidad: {{ m.cantidad }}</span>
+
+      {% comment %} Formulario POST para agregar este medicamento al carrito
+         action apunta a /carrito/agregar/<id>/ donde <id> es m.id (índice en database.py)
+         Se usa POST porque modifica datos en el servidor (crea o actualiza un CarritoItem) {% endcomment %}
+      <form method="post" action="{% url 'carrito_agregar' m.id %}">
+
+        {% comment %} Token de seguridad CSRF obligatorio para todo formulario POST en Django {% endcomment %}
+        {% csrf_token %}
+
+        {% comment %} Botón que envía el formulario y agrega el medicamento al carrito {% endcomment %}
+        <button type="submit" class="btn-carrito">Agregar al carrito</button>
+      </form>
+    {% endif %}
+
+  </div>
+  {% endfor %}
+
+  {% comment %} Mensaje que aparece cuando la búsqueda no encontró ningún medicamento
+     Se muestra solo si la lista 'medicamentos' está vacía {% endcomment %}
+  {% if not medicamentos %}
+  <div class="no-results">No se encontraron medicamentos.</div>
+  {% endif %}
+
+</div>
+
+</body>
+</html>
